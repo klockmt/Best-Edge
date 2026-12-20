@@ -4,6 +4,7 @@
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/lib/common.sh"
+. "$HERE/lib/navbar_ui.sh"
 
 for arg in "$@"; do
   case "$arg" in
@@ -27,7 +28,8 @@ restore_settings() {
   fi
   while read -r ns key valor; do
     if [ "$ns" = "overlay" ]; then
-      run_cmd cmd overlay disable --user 0 "$key"
+      # stdin fechado: am/uiautomator/input não podem consumir o arquivo de backup do loop.
+      tap_nav_option show_button </dev/null
     elif [ "$valor" = "null" ]; then
       run_cmd settings delete "$ns" "$key"
     else

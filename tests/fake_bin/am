@@ -1,0 +1,3 @@
+#!/bin/sh
+# Mock de am: abrir telas não tem efeito nos testes.
+exit 0

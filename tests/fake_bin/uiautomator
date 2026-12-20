@@ -1,0 +1,13 @@
+#!/bin/sh
+# Mock de uiautomator dump: grava a tela de Navegação por gestos em $2.
+# Enquanto $FAKE_STATE/ui_scroll_needed existir, os botões Show/Hide ficam fora da tela;
+# com $FAKE_STATE/ui_sem_botoes eles nunca aparecem.
+[ "$1" = "dump" ] || exit 1
+{
+  echo '<hierarchy><node index="0" bounds="[0,0][1220,2712]">'
+  if [ ! -f "$FAKE_STATE/ui_scroll_needed" ] && [ ! -f "$FAKE_STATE/ui_sem_botoes" ]; then
+    echo '<node resource-id="com.android.settings:id/show_button" enabled="true" bounds="[300,2000][400,2100]" />'
+    echo '<node resource-id="com.android.settings:id/hide_button" enabled="true" bounds="[800,2000][900,2100]" />'
+  fi
+  echo '</node></hierarchy>'
+} > "$2"

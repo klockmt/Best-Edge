@@ -68,23 +68,11 @@ set_setting() {
   fi
 }
 
+# O backup usa o namespace "overlay" para o revert.sh saber que não é um setting.
+NAV_HIDE_OVERLAY=com.android.internal.systemui.navbar.hidegestural
+
 overlay_enabled() {
   cmd overlay list 2>/dev/null | grep -q "^\[x\] $1\$"
-}
-
-# O backup usa o namespace "overlay" para o revert.sh saber que não é um setting.
-# Sem --user 0 o enable/disable não tem efeito no Moto edge 60 pro (Android 17).
-enable_overlay() {
-  if overlay_enabled "$1"; then
-    log "keep overlay $1"
-    return 0
-  fi
-  backup_setting overlay "$1" disabled
-  if run_cmd cmd overlay enable --user 0 "$1"; then
-    log "on   overlay $1"
-  else
-    log "FAIL overlay $1"
-  fi
 }
 
 read_list() {

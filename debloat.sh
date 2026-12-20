@@ -5,12 +5,11 @@
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/lib/common.sh"
+. "$HERE/lib/navbar_ui.sh"
 
 INCLUIR_OPCIONAIS=0
 ESCONDER_PILULA=0
 DESLIGAR_DEV=0
-NAV_HIDE_OVERLAY=com.android.internal.systemui.navbar.hidegestural
-SETTLE_SECONDS="${SETTLE_SECONDS:-2}"
 
 parse_args() {
   for arg in "$@"; do
@@ -36,8 +35,9 @@ apply_tuning() {
   done
 }
 
-# A Motorola bloqueia o "Hide" da barra de gestos com o Circle to Search ligado.
-# Sequência validada: desliga o Circle to Search, ativa o overlay, religa o valor original.
+# A Motorola desativa o "Hide" da barra de gestos com o Circle to Search ligado.
+# Sequência validada no edge 60 pro: desliga o Circle to Search, toca em Hide,
+# religa o valor original (o Circle to Search volta mesmo se o toque falhar).
 hide_nav_pill() {
   if overlay_enabled "$NAV_HIDE_OVERLAY"; then
     log "keep overlay $NAV_HIDE_OVERLAY"
@@ -45,8 +45,10 @@ hide_nav_pill() {
   fi
   cts="$(settings get secure search_all_entrypoints_enabled)"
   [ "$cts" = "1" ] && run_cmd settings put secure search_all_entrypoints_enabled 0
-  enable_overlay "$NAV_HIDE_OVERLAY"
-  [ "$DRY_RUN" = "1" ] || sleep "$SETTLE_SECONDS"
+  if tap_nav_option hide_button; then
+    backup_setting overlay "$NAV_HIDE_OVERLAY" disabled
+    log "on   overlay $NAV_HIDE_OVERLAY"
+  fi
   [ "$cts" = "1" ] && run_cmd settings put secure search_all_entrypoints_enabled 1
   return 0
 }

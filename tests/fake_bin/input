@@ -1,0 +1,20 @@
+#!/bin/sh
+# Mock de input: toques em Hide/Show mudam o overlay da pílula, como a tela da Motorola.
+# Cada toque grava em $FAKE_STATE/actions o valor do Circle to Search naquele instante.
+PILULA=com.android.internal.systemui.navbar.hidegestural
+cts="$(settings get secure search_all_entrypoints_enabled)"
+# Cada linha de $FAKE_STATE/taps_perdidos faz um toque não ter efeito (tela ainda carregando).
+perdido() {
+  [ -s "$FAKE_STATE/taps_perdidos" ] || return 1
+  sed -i '1d' "$FAKE_STATE/taps_perdidos"
+}
+case "$1 $2 $3" in
+  "tap 850 2050")
+    echo "tap hide cts=$cts" >> "$FAKE_STATE/actions"
+    perdido && exit 0
+    [ "$cts" = "1" ] || sed -i "s/^\[ \] $PILULA\$/[x] $PILULA/" "$FAKE_STATE/overlays" ;;
+  "tap 350 2050")
+    echo "tap show cts=$cts" >> "$FAKE_STATE/actions"
+    sed -i "s/^\[x\] $PILULA\$/[ ] $PILULA/" "$FAKE_STATE/overlays" ;;
+  swipe*) rm -f "$FAKE_STATE/ui_scroll_needed" ;;
+esac
