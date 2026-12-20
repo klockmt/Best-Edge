@@ -1,0 +1,15 @@
+#!/bin/sh
+# Mock de cmd overlay: estado em $FAKE_STATE/overlays no formato "[x] nome"/"[ ] nome".
+# Cada enable/disable grava em $FAKE_STATE/actions o valor do Circle to Search naquele instante.
+[ "$1" = "overlay" ] || exit 1
+for nome in "$@"; do :; done
+cts="$(settings get secure search_all_entrypoints_enabled)"
+case "$2" in
+  list) cat "$FAKE_STATE/overlays" 2>/dev/null ;;
+  enable)
+    sed -i "s/^\[ \] $nome\$/[x] $nome/" "$FAKE_STATE/overlays"
+    echo "overlay enable $nome cts=$cts" >> "$FAKE_STATE/actions" ;;
+  disable)
+    sed -i "s/^\[x\] $nome\$/[ ] $nome/" "$FAKE_STATE/overlays"
+    echo "overlay disable $nome cts=$cts" >> "$FAKE_STATE/actions" ;;
+esac

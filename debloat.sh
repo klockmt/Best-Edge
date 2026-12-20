@@ -1,18 +1,22 @@
 #!/bin/sh
 # Remove pacotes para o usuário 0 e aplica ajustes de settings, sem root.
-# Uso: sh debloat.sh [--dry-run] [--com-opcionais]
+# Uso: sh debloat.sh [--dry-run] [--com-opcionais] [--esconder-pilula]
 # Execução: adb shell sh /sdcard/mm-android-debloat/debloat.sh (PC) ou via aShell/Shizuku.
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/lib/common.sh"
 
 INCLUIR_OPCIONAIS=0
+ESCONDER_PILULA=0
+NAV_HIDE_OVERLAY=com.android.internal.systemui.navbar.hidegestural
+SETTLE_SECONDS="${SETTLE_SECONDS:-2}"
 
 parse_args() {
   for arg in "$@"; do
     case "$arg" in
       --dry-run) DRY_RUN=1 ;;
       --com-opcionais) INCLUIR_OPCIONAIS=1 ;;
+      --esconder-pilula) ESCONDER_PILULA=1 ;;
       *) log "argumento desconhecido: $arg"; exit 2 ;;
     esac
   done
@@ -30,6 +34,17 @@ apply_tuning() {
   done
 }
 
+# A Motorola bloqueia o "Hide" da barra de gestos com o Circle to Search ligado.
+# Sequência validada: desliga o Circle to Search, ativa o overlay, religa o valor original.
+hide_nav_pill() {
+  cts="$(settings get secure search_all_entrypoints_enabled)"
+  [ "$cts" = "1" ] && run_cmd settings put secure search_all_entrypoints_enabled 0
+  enable_overlay "$NAV_HIDE_OVERLAY"
+  [ "$DRY_RUN" = "1" ] || sleep "$SETTLE_SECONDS"
+  [ "$cts" = "1" ] && run_cmd settings put secure search_all_entrypoints_enabled 1
+  return 0
+}
+
 main() {
   parse_args "$@"
   if ! command -v pm >/dev/null 2>&1 || ! command -v settings >/dev/null 2>&1; then
@@ -44,6 +59,10 @@ main() {
   fi
   log "== settings =="
   apply_tuning
+  if [ "$ESCONDER_PILULA" = "1" ]; then
+    log "== pílula de navegação =="
+    hide_nav_pill
+  fi
   log "backup: $BACKUP_FILE"
 }
 

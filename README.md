@@ -6,13 +6,13 @@ Scripts de shell que desativam pacotes para o usuário 0 e aplicam ajustes de `s
 
 | Caminho | Função |
 |---|---|
-| `debloat.sh` | Desativa pacotes e aplica os ajustes. Aceita `--dry-run` e `--com-opcionais` |
+| `debloat.sh` | Desativa pacotes e aplica os ajustes. Aceita `--dry-run`, `--com-opcionais` e `--esconder-pilula` |
 | `revert.sh` | Reinstala os pacotes para o usuário 0 e restaura os valores do backup |
 | `lib/common.sh` | Funções compartilhadas: pacotes, settings, backup e leitura das listas |
 | `packages/conservative.txt` | Pacotes sem perda funcional esperada |
 | `packages/optional.txt` | Pacotes que só entram com `--com-opcionais` |
 | `settings/tuning.txt` | Ajustes no formato `namespace chave valor` |
-| `tests/test_debloat.sh` | Testes de integração com mocks nomeados de `pm` e `settings` |
+| `tests/test_debloat.sh` | Testes de integração com mocks nomeados de `pm`, `settings` e `cmd` |
 
 ## Como usar
 
@@ -31,6 +31,21 @@ Pelo aparelho (aShell com Shizuku autorizado):
 Para incluir o `com.motorola.gamemode`, adicione `--com-opcionais` ao comando.
 
 Para reverter tudo: `sh /sdcard/mm-android-debloat/revert.sh`.
+
+### Flags extras
+
+- `--esconder-pilula`: esconde a pílula da navegação por gestos sem desligar o Circle to Search. A tela da Motorola bloqueia o "Hide" quando o Circle to Search está ligado. O script desliga o Circle to Search, ativa o overlay `navbar.hidegestural` e religa o valor original. Sem a pílula, o toque longo embaixo não abre mais o Circle to Search; veja "Circle to Search pela traseira".
+
+Exemplo: `adb shell sh /sdcard/mm-android-debloat/debloat.sh --esconder-pilula`.
+
+### Circle to Search pela traseira (manual)
+
+O sistema não deixa nenhum comando de shell abrir o Circle to Search, e o Quick Launch da Motorola não tem essa ação. O caminho é o app [MiCTS](https://github.com/parallelcc/MiCTS) (GPL-3.0, sem root): abrir o app já abre o Circle to Search.
+
+1. Deixe o Google como app de assistente digital.
+2. Instale o APK da [última release do MiCTS](https://github.com/parallelcc/MiCTS/releases/latest) (`adb install MiCTS_<versão>.apk`).
+3. Configurações → Sistema → Gestos → Quick Launch: ative e escolha **Open App → MiCTS**.
+4. Dê dois toques na parte de cima da traseira com qualquer app aberto.
 
 ## Antes de rodar
 

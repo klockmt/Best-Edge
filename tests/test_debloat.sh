@@ -6,7 +6,9 @@ TMP="$(mktemp -d)"
 export PATH="$ROOT/tests/fake_bin:$PATH"
 export FAKE_STATE="$TMP/state"
 export BACKUP_FILE="$TMP/backup.txt"
+export SETTLE_SECONDS=0
 mkdir -p "$FAKE_STATE"
+PILULA=com.android.internal.systemui.navbar.hidegestural
 
 afirmar() { [ "$1" = "$2" ] || { echo "FALHOU: $3 (esperado=$2 obtido=$1)"; exit 1; }; }
 afirmar_contem() { echo "$1" | grep -qF "$2" || { echo "FALHOU: saída não contém '$2'"; exit 1; }; }
@@ -14,8 +16,9 @@ afirmar_contem() { echo "$1" | grep -qF "$2" || { echo "FALHOU: saída não cont
 preparar_estado() {
   printf '%s\n' com.facebook.katana com.motorola.gamemode com.outro.app > "$FAKE_STATE/packages"
   printf '%s\n' "peak_refresh_rate=120" "screen_off_timeout=15000" > "$FAKE_STATE/settings_system"
-  printf '%s\n' "animator_duration_scale=1.0" > "$FAKE_STATE/settings_global"
-  printf '%s\n' "doze_enabled=0" > "$FAKE_STATE/settings_secure"
+  printf '%s\n' "animator_duration_scale=1.0" "disable_window_blurs=0" > "$FAKE_STATE/settings_global"
+  printf '%s\n' "doze_enabled=0" "search_all_entrypoints_enabled=1" > "$FAKE_STATE/settings_secure"
+  printf '%s\n' "[x] com.android.internal.systemui.navbar.gestural" "[ ] $PILULA" > "$FAKE_STATE/overlays"
   : > "$FAKE_STATE/actions"
   rm -f "$BACKUP_FILE"
 }
@@ -34,6 +37,25 @@ afirmar "$(grep -c com.outro.app "$FAKE_STATE/actions")" "0" "pacote fora da lis
 afirmar "$(grep '^system peak_refresh_rate ' "$BACKUP_FILE" | cut -d' ' -f3)" "120" "backup guarda valor original"
 afirmar "$(settings get system screen_off_timeout)" "30000" "setting existente aplicado"
 afirmar "$(settings get global ambient_enabled)" "null" "chave inexistente não é criada"
+afirmar "$(grep -c overlay "$FAKE_STATE/actions")" "0" "pílula intocada sem flag"
+
+preparar_estado
+saida=$(sh "$ROOT/debloat.sh" --dry-run --esconder-pilula)
+afirmar_contem "$saida" "[dry-run] cmd overlay enable --user 0 $PILULA"
+afirmar "$(cat "$FAKE_STATE/actions")" "" "dry-run das flags não executa ações"
+
+preparar_estado
+sh "$ROOT/debloat.sh" --esconder-pilula >/dev/null
+afirmar "$(grep -c "^\[x\] $PILULA\$" "$FAKE_STATE/overlays")" "1" "overlay da pílula ativado"
+afirmar "$(grep "overlay enable $PILULA" "$FAKE_STATE/actions")" "overlay enable $PILULA cts=0" \
+  "Circle to Search desligado enquanto o overlay é ativado"
+afirmar "$(settings get secure search_all_entrypoints_enabled)" "1" "Circle to Search religado"
+afirmar "$(grep "^overlay $PILULA " "$BACKUP_FILE")" "overlay $PILULA disabled" "backup guarda o overlay"
+sh "$ROOT/debloat.sh" --esconder-pilula >/dev/null
+afirmar "$(grep -c "overlay enable" "$FAKE_STATE/actions")" "1" "segunda execução não reativa o overlay"
+sh "$ROOT/revert.sh" >/dev/null
+afirmar "$(grep -c "^\[ \] $PILULA\$" "$FAKE_STATE/overlays")" "1" "revert desativa o overlay"
+
 
 preparar_estado
 sh "$ROOT/debloat.sh" --com-opcionais >/dev/null

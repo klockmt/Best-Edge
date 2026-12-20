@@ -26,7 +26,9 @@ restore_settings() {
     return 1
   fi
   while read -r ns key valor; do
-    if [ "$valor" = "null" ]; then
+    if [ "$ns" = "overlay" ]; then
+      run_cmd cmd overlay disable --user 0 "$key"
+    elif [ "$valor" = "null" ]; then
       run_cmd settings delete "$ns" "$key"
     else
       run_cmd settings put "$ns" "$key" "$valor"

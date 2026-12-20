@@ -1,5 +1,5 @@
 #!/bin/sh
-# Compartilhado entre debloat.sh e revert.sh. Sem dependências além de pm e settings.
+# Compartilhado entre debloat.sh e revert.sh. Sem dependências além de pm, settings e cmd.
 
 BACKUP_FILE="${BACKUP_FILE:-/sdcard/mm-debloat-backup.txt}"
 DRY_RUN="${DRY_RUN:-0}"
@@ -65,6 +65,25 @@ set_setting() {
     log "set  $1/$2: $old -> $3"
   else
     log "FAIL $1/$2"
+  fi
+}
+
+overlay_enabled() {
+  cmd overlay list 2>/dev/null | grep -q "^\[x\] $1\$"
+}
+
+# O backup usa o namespace "overlay" para o revert.sh saber que não é um setting.
+# Sem --user 0 o enable/disable não tem efeito no Moto edge 60 pro (Android 17).
+enable_overlay() {
+  if overlay_enabled "$1"; then
+    log "keep overlay $1"
+    return 0
+  fi
+  backup_setting overlay "$1" disabled
+  if run_cmd cmd overlay enable --user 0 "$1"; then
+    log "on   overlay $1"
+  else
+    log "FAIL overlay $1"
   fi
 }
 
