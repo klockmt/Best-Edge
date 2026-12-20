@@ -56,6 +56,10 @@ afirmar "$(settings get secure search_all_entrypoints_enabled)" "1" "Circle to S
 afirmar "$(grep "^overlay $PILULA " "$BACKUP_FILE")" "overlay $PILULA disabled" "backup guarda o overlay"
 sh "$ROOT/debloat.sh" --esconder-pilula >/dev/null
 afirmar "$(grep -c "overlay enable" "$FAKE_STATE/actions")" "1" "segunda execução não reativa o overlay"
+saida=$(sh "$ROOT/debloat.sh" --dry-run --esconder-pilula)
+case "$saida" in *search_all_entrypoints_enabled*)
+  echo "FALHOU: pílula já escondida não deve mexer no Circle to Search"; exit 1 ;;
+esac
 sh "$ROOT/revert.sh" >/dev/null
 afirmar "$(grep -c "^\[ \] $PILULA\$" "$FAKE_STATE/overlays")" "1" "revert desativa o overlay"
 

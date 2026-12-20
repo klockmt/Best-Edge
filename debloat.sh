@@ -39,6 +39,10 @@ apply_tuning() {
 # A Motorola bloqueia o "Hide" da barra de gestos com o Circle to Search ligado.
 # Sequência validada: desliga o Circle to Search, ativa o overlay, religa o valor original.
 hide_nav_pill() {
+  if overlay_enabled "$NAV_HIDE_OVERLAY"; then
+    log "keep overlay $NAV_HIDE_OVERLAY"
+    return 0
+  fi
   cts="$(settings get secure search_all_entrypoints_enabled)"
   [ "$cts" = "1" ] && run_cmd settings put secure search_all_entrypoints_enabled 0
   enable_overlay "$NAV_HIDE_OVERLAY"
