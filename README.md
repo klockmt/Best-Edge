@@ -34,7 +34,7 @@ Para reverter tudo: `sh /sdcard/mm-android-debloat/revert.sh`.
 
 ### Flags extras
 
-- `--esconder-pilula`: esconde a pílula da navegação por gestos sem desligar o Circle to Search. A tela da Motorola bloqueia o "Hide" quando o Circle to Search está ligado. O script desliga o Circle to Search, ativa o overlay `navbar.hidegestural` e religa o valor original. Sem a pílula, o toque longo embaixo não abre mais o Circle to Search; veja "Circle to Search pela traseira".
+- `--esconder-pilula`: esconde a pílula da navegação por gestos sem desligar o Circle to Search. A tela da Motorola bloqueia o "Hide" quando o Circle to Search está ligado. O script desliga o Circle to Search, abre Configurações > Navegação por gestos, toca em **Hide** e religa o valor original. Ele usa a tela porque a escolha fica numa configuração da Motorola que o shell não pode escrever (`cmd overlay` não persiste). Não mexa no celular durante esse passo, e deixe a tela desbloqueada. Sem a pílula, o toque longo embaixo não abre mais o Circle to Search; veja "Circle to Search pela traseira".
 - `--desligar-dev`: desliga as opções do desenvolvedor e a depuração USB pelo `settings`, como último passo. Pela tela de Configurações, desligar as opções do desenvolvedor volta `disable_window_blurs` ao padrão e o blur volta; pelo script, o blur continua desligado. **A conexão ADB (ou a sessão do Shizuku) cai no fim.** Para rodar o script de novo, ative as opções do desenvolvedor e a depuração.
 
 Exemplo com tudo: `adb shell sh /sdcard/mm-android-debloat/debloat.sh --esconder-pilula --desligar-dev`.
