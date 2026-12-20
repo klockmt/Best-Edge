@@ -34,8 +34,7 @@ restore_settings() {
       run_cmd settings delete "$ns" "$key"
     else
       run_cmd settings put "$ns" "$key" "$valor"
-    fi
-    log "restore $ns/$key=$valor"
+    fi && log "restore $ns/$key=$valor" || log "FAIL restore $ns/$key=$valor"
   done < "$BACKUP_FILE"
 }
 

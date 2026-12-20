@@ -13,7 +13,9 @@ run_cmd() {
     log "[dry-run] $*"
     return 0
   fi
-  "$@" >/dev/null
+  # stdin fechado: cmd (settings/pm) repassa o stdin ao system_server, que recusa um
+  # arquivo do /sdcard. Dentro de "while read ... < backup" todo put falhava.
+  "$@" >/dev/null </dev/null
 }
 
 package_enabled() {
