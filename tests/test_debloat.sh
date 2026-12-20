@@ -16,7 +16,8 @@ afirmar_contem() { echo "$1" | grep -qF "$2" || { echo "FALHOU: saída não cont
 preparar_estado() {
   printf '%s\n' com.facebook.katana com.motorola.gamemode com.outro.app > "$FAKE_STATE/packages"
   printf '%s\n' "peak_refresh_rate=120" "screen_off_timeout=15000" > "$FAKE_STATE/settings_system"
-  printf '%s\n' "animator_duration_scale=1.0" "disable_window_blurs=0" > "$FAKE_STATE/settings_global"
+  printf '%s\n' "animator_duration_scale=1.0" "disable_window_blurs=0" \
+    "development_settings_enabled=1" "adb_enabled=1" > "$FAKE_STATE/settings_global"
   printf '%s\n' "doze_enabled=0" "search_all_entrypoints_enabled=1" > "$FAKE_STATE/settings_secure"
   printf '%s\n' "[x] com.android.internal.systemui.navbar.gestural" "[ ] $PILULA" > "$FAKE_STATE/overlays"
   : > "$FAKE_STATE/actions"
@@ -38,10 +39,12 @@ afirmar "$(grep '^system peak_refresh_rate ' "$BACKUP_FILE" | cut -d' ' -f3)" "1
 afirmar "$(settings get system screen_off_timeout)" "30000" "setting existente aplicado"
 afirmar "$(settings get global ambient_enabled)" "null" "chave inexistente não é criada"
 afirmar "$(grep -c overlay "$FAKE_STATE/actions")" "0" "pílula intocada sem flag"
+afirmar "$(settings get global development_settings_enabled)" "1" "opções do desenvolvedor intocadas sem flag"
 
 preparar_estado
-saida=$(sh "$ROOT/debloat.sh" --dry-run --esconder-pilula)
+saida=$(sh "$ROOT/debloat.sh" --dry-run --esconder-pilula --desligar-dev)
 afirmar_contem "$saida" "[dry-run] cmd overlay enable --user 0 $PILULA"
+afirmar_contem "$saida" "[dry-run] settings put global adb_enabled 0"
 afirmar "$(cat "$FAKE_STATE/actions")" "" "dry-run das flags não executa ações"
 
 preparar_estado
@@ -56,6 +59,12 @@ afirmar "$(grep -c "overlay enable" "$FAKE_STATE/actions")" "1" "segunda execuç
 sh "$ROOT/revert.sh" >/dev/null
 afirmar "$(grep -c "^\[ \] $PILULA\$" "$FAKE_STATE/overlays")" "1" "revert desativa o overlay"
 
+preparar_estado
+sh "$ROOT/debloat.sh" --desligar-dev >/dev/null
+afirmar "$(settings get global development_settings_enabled)" "0" "opções do desenvolvedor desligadas"
+afirmar "$(settings get global adb_enabled)" "0" "depuração USB desligada"
+afirmar "$(settings get global disable_window_blurs)" "1" "blur continua desligado"
+afirmar "$(tail -n 1 "$BACKUP_FILE" | cut -d' ' -f2)" "adb_enabled" "adb_enabled é o último passo"
 
 preparar_estado
 sh "$ROOT/debloat.sh" --com-opcionais >/dev/null

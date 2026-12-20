@@ -6,7 +6,7 @@ Scripts de shell que desativam pacotes para o usuário 0 e aplicam ajustes de `s
 
 | Caminho | Função |
 |---|---|
-| `debloat.sh` | Desativa pacotes e aplica os ajustes. Aceita `--dry-run`, `--com-opcionais` e `--esconder-pilula` |
+| `debloat.sh` | Desativa pacotes e aplica os ajustes. Aceita `--dry-run`, `--com-opcionais`, `--esconder-pilula` e `--desligar-dev` |
 | `revert.sh` | Reinstala os pacotes para o usuário 0 e restaura os valores do backup |
 | `lib/common.sh` | Funções compartilhadas: pacotes, settings, backup e leitura das listas |
 | `packages/conservative.txt` | Pacotes sem perda funcional esperada |
@@ -35,8 +35,9 @@ Para reverter tudo: `sh /sdcard/mm-android-debloat/revert.sh`.
 ### Flags extras
 
 - `--esconder-pilula`: esconde a pílula da navegação por gestos sem desligar o Circle to Search. A tela da Motorola bloqueia o "Hide" quando o Circle to Search está ligado. O script desliga o Circle to Search, ativa o overlay `navbar.hidegestural` e religa o valor original. Sem a pílula, o toque longo embaixo não abre mais o Circle to Search; veja "Circle to Search pela traseira".
+- `--desligar-dev`: desliga as opções do desenvolvedor e a depuração USB pelo `settings`, como último passo. Pela tela de Configurações, desligar as opções do desenvolvedor volta `disable_window_blurs` ao padrão e o blur volta; pelo script, o blur continua desligado. **A conexão ADB (ou a sessão do Shizuku) cai no fim.** Para rodar o script de novo, ative as opções do desenvolvedor e a depuração.
 
-Exemplo: `adb shell sh /sdcard/mm-android-debloat/debloat.sh --esconder-pilula`.
+Exemplo com tudo: `adb shell sh /sdcard/mm-android-debloat/debloat.sh --esconder-pilula --desligar-dev`.
 
 ### Circle to Search pela traseira (manual)
 
@@ -55,7 +56,7 @@ O sistema não deixa nenhum comando de shell abrir o Circle to Search, e o Quick
 
 ## Observações sobre os ajustes
 
-- `global disable_window_blurs 1`: a opção fica em Opções do desenvolvedor. Se você desativar as opções do desenvolvedor, o Android restaura o valor padrão. Para manter, deixe as opções do desenvolvedor ativas e rode o script depois.
+- `global disable_window_blurs 1`: a opção fica em Opções do desenvolvedor. Se você desativar as opções do desenvolvedor pela tela de Configurações, o Android restaura o valor padrão. Para desligar as opções do desenvolvedor e manter o blur desligado, use `--desligar-dev`.
 - `system peak_refresh_rate 60`: força 60 Hz. Economiza bateria, mas a animação fica menos fluida.
 - `global dropbox_*`: efeito pequeno, serve só para reduzir gravação de logs.
 - `global ble_scan_*` e `location_background_throttle_interval_ms`: reduzem varreduras e consultas de localização em segundo plano. Apps de rastreamento podem atualizar com menos frequência.
